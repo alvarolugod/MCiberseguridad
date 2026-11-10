@@ -1,6 +1,3 @@
-Markdown
-# Local Knowledge Companion 
-
 **Local Knowledge Companion** es una extensión para Google Chrome que convierte tu navegador en un asistente de Inteligencia Artificial local utilizando **Ollama**. Combina un flujo de **Retrieval-Augmented Generation (RAG)** para consultas sobre documentos/notas locales con capacidades **multimodales (Visión)** para análisis de capturas de pantalla, garantizando un procesamiento 100 % privado y sin dependencia de servicios en la nube.
 
 ---
@@ -16,7 +13,7 @@ Markdown
 
 ---
 
-## 🛠️ Arquitectura Técnica
+##  Arquitectura Técnica
 
                  ┌───────────────────────────┐
                  │     Chrome Extension      │
@@ -43,93 +40,122 @@ Markdown
 
 ---
 
-##  Requisitos Previos
+##  Guía Paso a Paso de Instalación y Configuración
 
-1. **Ollama** instalado en el sistema.
-2. Descargar los modelos necesarios mediante la terminal:
+Sigue estos pasos en detalle para poner en marcha la extensión en cualquier ordenador.
 
-```bash
-# Modelo para generación de embeddings numéricos
-ollama pull nomic-embed-text
+### Paso 1: Obtener el Código Fuente del Proyecto
 
-# Modelos para generación de texto
-ollama pull phi3
-ollama pull llama3
+1. Haz clic en el botón verde **`<Code>`** que se encuentra en la parte superior derecha de este repositorio en GitHub.
+2. Selecciona la opción **Download ZIP**.
+3. Una vez descargado, extrae el archivo comprimido en una carpeta de tu ordenador (por ejemplo, en el Escritorio).
 
-# Modelo multimodal para análisis visual
-ollama pull llava
-Iniciar Ollama permitiendo conexiones desde Chrome (CORS):
+---
 
-Windows (PowerShell):
+### Paso 2: Instalación de Ollama y Descarga de Modelos
+
+Para que la extensión funcione, necesitas tener **Ollama** instalado y ejecutando los modelos necesarios en tu máquina local.
+
+1. **Instalar Ollama:**
+   - Descarga e instala la aplicación desde el sitio web oficial de Ollama.
+2. **Descargar los modelos necesarios desde la terminal:**
+   Abre PowerShell, CMD o tu terminal habitual y ejecuta los siguientes comandos uno por uno para descargar los pesos de los modelos:
+
+   ```bash
+   # Modelo especializado en generar vectores/embeddings semánticos (imprescindible para el RAG)
+   ollama pull nomic-embed-text
+
+   # Modelo principal para procesar respuestas de texto e instrucciones
+   ollama pull phi3
+
+   # (Opcional) Modelos alternativos de texto para seleccionar en la extensión
+   ollama pull llama3
+   ollama pull mistral
+
+   # Modelo multimodal con capacidad de procesamiento de imágenes
+   ollama pull llava
+Paso 3: Configurar e Iniciar Ollama con Permisos CORS
+Dado que las extensiones de Chrome realizan peticiones HTTP desde el navegador hacia la API local de Ollama (http://localhost:11434), es crucial iniciar el servicio permitiendo conexiones de origen cruzado (OLLAMA_ORIGINS).
+
+En Windows:
+Opción A (Ejecución rápida por terminal):
+Abre PowerShell y ejecuta:
 
 PowerShell
 $env:OLLAMA_ORIGINS="*"
 ollama serve
-macOS / Linux:
+(Deja esta ventana de terminal abierta mientras utilices la extensión).
+
+Opción B (Configuración permanente en el sistema - Recomendado):
+
+Presiona las teclas Windows + R, escribe sysdm.cpl y pulsa Enter.
+
+Ve a la pestaña Opciones avanzadas y haz clic en Variables de entorno...
+
+En la sección Variables de usuario, haz clic en Nueva...:
+
+Nombre de la variable: OLLAMA_ORIGINS
+
+Valor de la variable: *
+
+Guarda los cambios. A partir de este momento, Ollama permitirá conexiones desde el navegador automáticamente al iniciar el ordenador.
+
+En macOS o Linux:
+Abre tu terminal y ejecuta:
 
 Bash
 OLLAMA_ORIGINS="*" ollama serve
-Instalación en Google Chrome
-Clona o descarga este repositorio en tu ordenador:
+Paso 4: Cargar la Extensión en Google Chrome
+Abre el navegador Google Chrome.
 
-Bash
-git clone [https://github.com/tu-usuario/local-knowledge-companion.git](https://github.com/tu-usuario/local-knowledge-companion.git)
-Abre Google Chrome y navega a chrome://extensions/.
+Escribe chrome://extensions/ en la barra de direcciones y presiona Enter.
 
-Activa el Modo de desarrollador en la esquina superior derecha.
+En la esquina superior derecha de la pantalla, activa el interruptor de Modo de desarrollador.
 
-Haz clic en Cargar descomprimida (Load unpacked).
+Aparecerá una nueva barra con botones. Haz clic en Cargar descomprimida (Load unpacked).
 
-Selecciona la carpeta que contiene el proyecto.
+En el explorador de archivos, busca y selecciona la carpeta extraída donde se encuentran los archivos del proyecto (manifest.json, popup.html, popup.js, etc.).
 
-Guía de Uso
-Indexar conocimiento:
+¡Listo! Verás la extensión instalada y lista para usarse fijándola en la barra de herramientas de Chrome.
 
-Desde la web: Selecciona cualquier texto en una página, haz clic derecho y pulsa "Guardar texto en Memoria RAG".
+ Guía de Uso
+Indexar conocimiento en la base vectorial:
 
-Desde un archivo: Usa el selector para cargar archivos .txt o .md.
+Navegación web: Selecciona cualquier texto en una página web, haz clic derecho y elige "Guardar texto en Memoria RAG".
 
-Manual: Pega texto en el área "Añadir Conocimiento Directo" y pulsa Indexar Texto.
+Archivos locales: Haz clic en Seleccionar archivo para importar y fragmentar documentos .txt o .md.
+
+Ingreso directo: Escribe o pega texto en la caja "Añadir Conocimiento Directo" y pulsa Indexar Texto.
 
 Consultas RAG:
 
-Escribe tu pregunta en el campo de consulta.
+Escribe tu consulta en el campo de texto inferior.
 
-El sistema buscará los fragmentos más relevantes por similitud vectorial. Si la similitud supera el umbral estricto, aplicará el contexto al prompt del modelo.
+El algoritmo calculará la Similitud del Coseno y, si encuentra notas o documentos relevantes que superen el umbral estricto, aplicará el contexto recuperado para dar una respuesta precisa.
 
-Análisis de Pantalla:
+Análisis de Pantalla con Visión:
 
-Haz clic en 📸 Analizar Pantalla Actual.
+Abre la pestaña que deseas analizar.
 
-La extensión capturará la pestaña activa y seleccionará el modelo llava. Escribe tu pregunta visual y pulsa Preguntar.
+Haz clic en 📸 Analizar Pantalla Actual. La extensión capturará la ventana en formato de imagen y seleccionará automáticamente el modelo llava.
 
-Estructura del Proyecto
+Escribe una instrucción sobre el contenido visual (ej. "¿Qué resumen puedes hacer de esta imagen?") y pulsa Preguntar.
+
+ Estructura del Proyecto
 Plaintext
 local-knowledge-companion/
-├── manifest.json       # Configuración y permisos de la extensión (Manifest V3)
-├── background.js       # Service worker para menús contextuales e interacción en segundo plano
-├── vectorStore.js      # Lógica RAG: embeddings, chunking y sim. del coseno
-├── popup.html          # Interfaz de usuario (UI)
-├── popup.js            # Eventos del DOM, gestión de captura y llamadas a Ollama API
-├── style.css           # Estilos UI (Tema Oscuro / Responsive)
-└── README.md           # Documentación del proyecto
-Tecnologías Utilizadas
+├── manifest.json       # Configuración, permisos Manifest V3 y llamadas de red
+├── background.js       # Service worker para menú contextual y captura en segundo plano
+├── vectorStore.js      # Motor RAG: generación de embeddings, chunking y similitud del coseno
+├── popup.html          # Interfaz gráfica principal del panel
+├── popup.js            # Lógica de eventos, peticiones a la API de Ollama y capturas
+├── style.css           # Diseño UI en modo oscuro (Dark Theme)
+└── README.md           # Documentación completa del proyecto
+ Tecnologías Utilizadas
 Chrome Extensions API (Manifest V3, chrome.storage.local, chrome.contextMenus, chrome.tabs)
 
 Ollama API (/api/embeddings, /api/generate)
 
-JavaScript (ES6+) (Async/Await, Fetch API, FileReader API)
+JavaScript Async (ES6+)
 
 CSS3 (Variables CSS, Flexbox, Dark Theme UI)
-
-
-***
-
-### 💡 Instrucciones para subirlo a tu repositorio:
-1. Crea un archivo llamado `README.md` en la raíz de la carpeta de tu proyecto.
-2. Pega todo el código en formato Markdown mostrado arriba.
-3. Súbelo a GitHub mediante Git:
-   ```bash
-   git add README.md
-   git commit -m "Docs: Add README with architecture and setup guide"
-   git push
